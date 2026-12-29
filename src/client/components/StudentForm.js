@@ -7,6 +7,7 @@ const initState = {
   firstName: '',
   lastName: '',
   email: '',
+  password: '',
   gpa: 0,
   schoolId: '',
   isDisabled: true
@@ -27,29 +28,32 @@ class StudentForm extends Component {
   handleChange(event){
     let isDisabled;
     let {name, value} = event.target;
-    const {firstName, lastName, email} = this.state;
+    const {firstName, lastName, email, password} = this.state;
     switch (name) {
       case 'firstName':
         value = value ? value[0].toUpperCase()+value.slice(1) : '';
-        isDisabled = this.isDisabled(value, lastName, email);
+        isDisabled = this.isDisabled(value, lastName, email, password);
         break;
       case 'lastName':
         value = value ? value[0].toUpperCase()+value.slice(1) : '';
-        isDisabled = this.isDisabled(firstName, value, email);
+        isDisabled = this.isDisabled(firstName, value, email, password);
         break;
       case 'email':
-        isDisabled = this.isDisabled(firstName, lastName, value);
+        isDisabled = this.isDisabled(firstName, lastName, value, password);
+        break;
+      case 'password':
+        isDisabled = this.isDisabled(firstName, lastName, email, value);
         break;
       default:
-        isDisabled = this.isDisabled(firstName, lastName, email);
+        isDisabled = this.isDisabled(firstName, lastName, email, password);
         break;
     }
     
     this.setState({[name]:value, isDisabled})
   };
   
-  isDisabled(firstName, lastName, email){
-    return !(firstName && lastName && email);
+  isDisabled(firstName, lastName, email, password){
+    return !(firstName && lastName && email && password);
   };
           
   handleSubmit(event){
@@ -57,14 +61,14 @@ class StudentForm extends Component {
     const {submitForm} = this.props;
     let {schoolId, gpa} = this.state;
     schoolId = (!schoolId) ? null: schoolId;
-    gpa = (!schoolId && !gpa) ? null : gpa;
+    gpa = (gpa === '' || (!schoolId && !gpa)) ? null : gpa;
     submitForm({...this.state, schoolId, gpa});
     this.setState(initState);
   };
 
   //Form Component Render
   render() {
-    const {firstName, lastName, email, gpa, schoolId, isDisabled} = this.state;
+    const {firstName, lastName, email, password, gpa, schoolId, isDisabled} = this.state;
     const {handleChange, handleSubmit} = this;
     return (
       <div className='container'>
@@ -94,6 +98,15 @@ class StudentForm extends Component {
               name='email' 
               type='email' 
               value={email} 
+              onChange={handleChange} />
+            <label htmlFor='password'>Password:</label>
+            <input className='form-control'
+              placeholder='Enter password'
+              required 
+              name='password' 
+              type='password' 
+              autoComplete='new-password' 
+              value={password} 
               onChange={handleChange} />
             <label htmlFor='school'>School:</label>
             <select className='form-control'

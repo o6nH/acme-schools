@@ -42,8 +42,10 @@ router.route('/')
   })
   .post(async (req, res, next) => {
     try {
-      const newStudent = await Student.create(req.body, {fields: ['firstName', 'lastName', 'email', 'gpa', 'schoolId', 'imageUrl']});
-      res.send(newStudent);
+      const newStudent = await Student.create(req.body, {fields: ['firstName', 'lastName', 'email', 'password', 'gpa', 'schoolId', 'imageUrl']});
+      // Do not send the password hash back to the client
+      const {password, ...student} = newStudent.toJSON();
+      res.send(student);
     } catch (err) {
       next(err);
     }

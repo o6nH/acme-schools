@@ -4,7 +4,8 @@ import {createAuthSession} from '../store'; //Import of Thunk Creator
 
 const initState = {
   email: '',
-  password: ''
+  password: '',
+  error: ''
 };
 
 class Login extends Component {
@@ -38,16 +39,24 @@ class Login extends Component {
   handleSubmit(event){
     event.preventDefault();
     const {submitForm} = this.props;
-    submitForm({...this.state});
+    submitForm({...this.state})
+      .catch(err => {
+        console.error(err);
+        const error = err.response && err.response.status === 401
+          ? err.response.data
+          : 'Something went wrong while logging in. Please try again.';
+        this.setState({error});
+      });
     this.setState(initState);
   };
 
   render() {
     const {handleChange, handleSubmit} = this;
-    const {email, password, isDisabled} = this.state;
+    const {email, password, isDisabled, error} = this.state;
     return (
       <div className='container'>
         <h2 className="display-4 text-center">Login</h2>
+        {error && <div className='alert alert-danger' role='alert'>{error}</div>}
         <form id='login-form' onSubmit={handleSubmit}>
           <div className='form-group d-flex-column m-auto'>
             <label htmlFor='email'>Email:</label>
@@ -86,7 +95,8 @@ const mapDispatchToProps = (dispatch) => ({
   submitForm: (loginForm) => {
     const credentials = {...loginForm};
     delete credentials.isDisabled; //isDisabled was added onChanges and deleted for thunk creator
-    dispatch(createAuthSession(credentials));
+    delete credentials.error;
+    return dispatch(createAuthSession(credentials));
   }
 });
 
