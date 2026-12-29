@@ -5,7 +5,7 @@ const router = express.Router();
 const {School} = require('../../db/models');
 
 // Routes
-router.route('/:id?')
+router.route('/{:id}')
   .get(async (req, res, next) => {
     try {
       const id = req.params.id;
