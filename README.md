@@ -42,6 +42,19 @@ A junior-level app for practicing:
     + thunk middleware
     + thunks
 
+# Configuration
+The server reads these environment variables:
+
+| Variable | What it does |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection URL. Defaults to the local `schools` database. |
+| `PORT` | Port to listen on. Defaults to `3000`. |
+| `SESSION_SECRET` | Signs session cookies. Set it to a long random value, such as the output of `openssl rand -hex 32`. If it is not set, a random one is used and everyone is logged out on each restart. |
+| `DO_SEED` | Set to `true` to **wipe the database** and load the dummy data on every start. Any other value, or none, keeps the data. |
+| `HASH_SECRET` | Only needed if it was set before passwords were salted. It checks those old passwords until each student next logs in. |
+
+A new database starts empty. To load the dummy data once, run `npm run seed`. This **deletes everything** already in the database.
+
 # Dev Setup
 ## File Structure
 In the root `acme-schools` project directory, create a `/dist` folder for the final distribution of the project and a `/src` folder for `/public` assets, `/client`-side code, and `/server`-side code. 

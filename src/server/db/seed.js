@@ -50,3 +50,8 @@ const seed = async () => {
 };
 
 module.exports = seed;
+
+// `npm run seed`: wipe and reseed once, without starting the server
+if (require.main === module) {
+  seed().then(() => db.close());
+}

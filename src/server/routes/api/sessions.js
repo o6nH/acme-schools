@@ -12,7 +12,7 @@ router.route('/')
         const {email, password} = req.body;
         // Search for user by email and password
         const user = await Student.login(email, password);
-        if(Object.keys(user).length) {
+        if(user) {
           try{
             //TODO: take this loging into Session Model
             // If session exists, use it, instead of creating one 
