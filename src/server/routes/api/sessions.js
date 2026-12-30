@@ -8,7 +8,7 @@ router.route('/')
   .post(async (req, res, next) => {
     try {
       // User sends /api/sessions json body: {email, password}
-      if(req.body.email && req.body.password){
+      if(req.body && req.body.email && req.body.password){
         const {email, password} = req.body;
         // Search for user by email and password
         const user = await Student.login(email, password);
