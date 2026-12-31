@@ -112,11 +112,11 @@ export const fetchAuthUser = () => (dispatch, getState, axios) => {
     .catch(err => console.error(err));
 };
 
+// Returns the promise, so that the login form can show why a login failed
 export const createAuthSession = (credentials) => (dispatch, getState, axios) => {
-  axios.post('/api/sessions', credentials)
+  return axios.post('/api/sessions', credentials)
     .then(({data:user}) => user)
-    .then(({userId}) => dispatch({type: Act.LOGIN, userId}))
-    .catch(err => console.error(err));
+    .then(({userId}) => dispatch({type: Act.LOGIN, userId}));
 }
 
 export const deleteSession = () => (dispatch, getState, axios) => {
