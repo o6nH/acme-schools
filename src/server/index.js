@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const db = require('./db');
 const morgan = require('morgan')
 const express = require('express');
@@ -8,7 +9,14 @@ const createSessionStore = require('connect-session-sequelize');
 
 // Port assignment
 const port = process.env.PORT || 3000;
-const doSeed = process.env.DO_SEED || true;
+// Seeding wipes the database, so it only happens when DO_SEED is exactly 'true'
+const doSeed = process.env.DO_SEED === 'true';
+
+// Without SESSION_SECRET, use a random one: safe, but everyone is logged out when the server restarts
+const sessionSecret = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+if (!process.env.SESSION_SECRET) {
+  console.warn('SESSION_SECRET is not set. Using a random one, so logins will not survive a restart.');
+}
 
 // Session Store Constructor 
 const SessionStoreConstructor = createSessionStore(session.Store);
@@ -39,7 +47,7 @@ app.use(session({
   //db.session.sid = req.session.id = session.genid(req)
   name: 'SID', 
   //{set-cookie:`'${session.name}=${signCookie(req.session.id, session.secret)}'`}===req.cookies.SID
-  secret:'iDKWhatAGoodSessionSecretIs',
+  secret: sessionSecret,
   //Reduces concurrency issues by not resaving if you haven't changed session.
   resave: false,
   //True => If new, but not modified, still save (if legal)
